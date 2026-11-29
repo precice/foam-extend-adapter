@@ -3,6 +3,8 @@
 
 #include "ForceBase.H"
 
+#include <memory>
+
 namespace preciceAdapter
 {
 namespace FSI
