@@ -15,26 +15,26 @@ RUN git clone --branch 3.4.0 --depth 1 https://gitlab.com/libeigen/eigen.git /tm
     && cmake -S /tmp/eigen -B /tmp/eigen/build -DCMAKE_INSTALL_PREFIX=/opt/eigen-3.4.0 -DEIGEN_BUILD_DOC=OFF -DBUILD_TESTING=OFF \
     && cmake --install /tmp/eigen/build
 
-RUN cd /tmp && wget https://archives.boost.io/release/1.81.0/source/boost_1_81_0.tar.gz \
-    && tar xzf boost_1_81_0.tar.gz && cd boost_1_81_0 \
-    && ./bootstrap.sh --prefix=/opt/boost-1.81.0 --with-libraries=log,thread,system,filesystem,program_options,test \
+RUN cd /tmp && wget https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.gz \
+    && tar xzf boost_1_83_0.tar.gz && cd boost_1_83_0 \
+    && ./bootstrap.sh --prefix=/opt/boost-1.83.0 --with-libraries=log,thread,system,filesystem,program_options,test \
     && ./b2 install -j"$(nproc)" link=shared threading=multi runtime-link=shared variant=release
 
-RUN git clone --branch v3.4.1 --depth 1 https://github.com/precice/precice.git /tmp/precice \
+RUN git clone --branch v3.5.0 --depth 1 https://github.com/precice/precice.git /tmp/precice \
     && cmake -S /tmp/precice -B /tmp/precice/build \
         -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_INSTALL_PREFIX=/opt/precice-3.4.1 \
-        -DCMAKE_PREFIX_PATH="/opt/eigen-3.4.0;/opt/boost-1.81.0" \
-        -DBOOST_ROOT=/opt/boost-1.81.0 \
+        -DCMAKE_INSTALL_PREFIX=/opt/precice-3.5.0 \
+        -DCMAKE_PREFIX_PATH="/opt/eigen-3.4.0;/opt/boost-1.83.0" \
+        -DBOOST_ROOT=/opt/boost-1.83.0 \
         -DPRECICE_FEATURE_PYTHON_ACTIONS=OFF \
         -DPRECICE_FEATURE_PETSC_MAPPING=OFF \
         -DBUILD_TESTING=OFF \
-        -DCMAKE_EXE_LINKER_FLAGS="-L/opt/boost-1.81.0/lib -Wl,-rpath,/opt/boost-1.81.0/lib" \
-        -DCMAKE_SHARED_LINKER_FLAGS="-L/opt/boost-1.81.0/lib -Wl,-rpath,/opt/boost-1.81.0/lib" \
+        -DCMAKE_EXE_LINKER_FLAGS="-L/opt/boost-1.83.0/lib -Wl,-rpath,/opt/boost-1.83.0/lib" \
+        -DCMAKE_SHARED_LINKER_FLAGS="-L/opt/boost-1.83.0/lib -Wl,-rpath,/opt/boost-1.83.0/lib" \
     && cmake --build /tmp/precice/build -j"$(nproc)" \
     && cmake --install /tmp/precice/build
-ENV PKG_CONFIG_PATH="/opt/precice-3.4.1/lib/pkgconfig:/opt/precice-3.4.1/lib64/pkgconfig:${PKG_CONFIG_PATH}"
-ENV LD_LIBRARY_PATH="/opt/boost-1.81.0/lib:/opt/precice-3.4.1/lib:/opt/precice-3.4.1/lib64:${LD_LIBRARY_PATH}"
+ENV PKG_CONFIG_PATH="/opt/precice-3.5.0/lib/pkgconfig:/opt/precice-3.5.0/lib64/pkgconfig:${PKG_CONFIG_PATH}"
+ENV LD_LIBRARY_PATH="/opt/boost-1.83.0/lib:/opt/precice-3.5.0/lib:/opt/precice-3.5.0/lib64:${LD_LIBRARY_PATH}"
 
 RUN useradd -m foamuser
 RUN chown foamuser:foamuser /home/foamuser
